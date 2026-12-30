@@ -56,11 +56,57 @@ void addPoints(int points) {
     std::filesystem::path filePath = exeDir / "user" / "rtp" / "p" / "pts.json";
     getPointsFile();
     int current = pointsFile.value("puntos", 0);
-    pointsFile["puntos"] = current + points;
+    int rolePoints = points;
+
+    std::string rol = getRol();
+    if (rol == "cagoneta") {
+        rolePoints = static_cast<int>(points * 0.5);
+    } else if (rol.starts_with("tematico")) {
+        rolePoints = static_cast<int>(points * 1.20);
+    } else if (rol == "eviolite" || rol.starts_with("monotype")) {
+        rolePoints = static_cast<int>(points * 1.35);
+    } else if (rol == "experto") {
+        rolePoints = static_cast<int>(points * 1.5);
+    }
+
+    pointsFile["puntos"] = current + rolePoints;
     std::string jsonDump = pointsFile.dump();
     auto bytes = std::vector<uint8_t>(jsonDump.begin(), jsonDump.end());
     auto bytesEncrypted = XorBytes(bytes, "ivo708");
     WriteFileBytes(filePath, bytesEncrypted);
+}
+
+[[maybe_unused]]
+void takePoints(int points) {
+    char buf[MAX_PATH];
+    GetModuleFileNameA(NULL, buf, MAX_PATH);
+    std::filesystem::path exeDir(buf);
+    exeDir = exeDir.parent_path();
+    std::filesystem::path filePath = exeDir / "user" / "rtp" / "p" / "pts.json";
+    getPointsFile();
+    int current = pointsFile.value("puntos", 0);
+    int rolePoints = points;
+
+    std::string rol = getRol();
+    if (rol == "experto") {
+        rolePoints = points * 2;
+    } else if (rol == "cagoneta") {
+        rolePoints = points * 0;
+    }
+    LOG_ERROR(HW_Memory, "takePoints: Restando {} puntos ", rolePoints);
+
+    pointsFile["puntos"] = current - rolePoints;
+    std::string jsonDump = pointsFile.dump();
+    auto bytes = std::vector<uint8_t>(jsonDump.begin(), jsonDump.end());
+    auto bytesEncrypted = XorBytes(bytes, "ivo708");
+    WriteFileBytes(filePath, bytesEncrypted);
+}
+
+[[maybe_unused]]
+std::string getRol() {
+    getPointsFile();
+    std::string rol = pointsFile.value("rol", "0");
+    return rol;
 }
 
 [[maybe_unused]]

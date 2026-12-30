@@ -9,6 +9,8 @@ namespace PokeReader {
 
 	void getPointsFile();
     void addPoints(int points);
+    void takePoints(int points);
+    std::string getRol();
     void addMuerte();
 
 	std::vector<uint8_t> XorBytes(const std::vector<uint8_t>& data, const std::string& key);

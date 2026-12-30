@@ -3,10 +3,10 @@
 // Refer to the license.txt file included.
 
 #include <array>
-#include <cstring>
 #include <chrono>
-#include <string>
+#include <cstring>
 #include <filesystem>
+#include <string>
 #include <windows.h>
 
 #include <boost/serialization/array.hpp>
@@ -26,13 +26,10 @@
 #include "core/hle/kernel/process.h"
 #include "core/hle/service/plgldr/plgldr.h"
 #include "core/memory.h"
+#include "poke_export.h"
+#include "poke_memory.h"
 #include "video_core/gpu.h"
 #include "video_core/renderer_base.h"
-#include "poke_export.h"
-#include "poke_antirq.h"
-
-
-
 
 SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::FCRAM>)
 SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::VRAM>)
@@ -50,26 +47,22 @@ void PageTable::Clear() {
 void MaybeExportParty() {
     using namespace std::chrono;
     static auto last_export = steady_clock::now();
-    static auto last_export2 = steady_clock::now();
 
     auto now = steady_clock::now();
-    if ((now - last_export2) >= milliseconds(100)) {
-        last_export2 = now;
-
+    if ((now - last_export) >= milliseconds(1000)) {
+        last_export = now;
+        // Directorio relativo al ejecutable
+        char buf[MAX_PATH];
+        GetModuleFileNameA(NULL, buf, MAX_PATH);
+        std::filesystem::path exeDir(buf);
+        exeDir = exeDir.parent_path();
+        std::filesystem::path export_dir_p = exeDir / "user" / "rtp" / "p";
+        std::filesystem::create_directories(export_dir_p);
+        PokeExport::ExportParty(export_dir_p.string());
         PokeExport::CheckDeadPokemon();
-
-        if ((now - last_export) >= seconds(2)) {
-            last_export = now;
-            // Directorio relativo al ejecutable
-            char buf[MAX_PATH];
-            GetModuleFileNameA(NULL, buf, MAX_PATH);
-            std::filesystem::path exeDir(buf);
-            exeDir = exeDir.parent_path();
-            std::filesystem::path export_dir_p = exeDir / "user" / "rtp" / "p";
-            std::filesystem::create_directories(export_dir_p);
-            PokeExport::ExportParty(PokeExport::Game::ORAS, export_dir_p.string());
-        }
-
+        //PokeMemory::SearchMemoryValue(211, "VALOR MEMORIA");
+        // PokeMemory::LogMemoryToFile(0x33011934, 4096);
+        // PokeMemory::LogBattleMemoryBetweenSlots();
     }
 }
 
@@ -419,7 +412,6 @@ void MemorySystem::SetCurrentPageTable(std::shared_ptr<PageTable> page_table) {
     impl->current_page_table = page_table;
     MaybeExportParty();
 }
-
 
 std::shared_ptr<PageTable> MemorySystem::GetCurrentPageTable() const {
     return impl->current_page_table;

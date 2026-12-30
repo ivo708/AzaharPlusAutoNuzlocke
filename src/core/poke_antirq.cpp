@@ -44,7 +44,6 @@ std::string GetCurrentSaveDataPath() {
     exeDir = exeDir.parent_path();
     std::filesystem::path sdmc_dir = exeDir / "user" / "sdmc";
 
-
     // Obtener ruta relativa dentro de sdmc (sin /sdmc inicial)
     std::string relativePath =
         FileSys::ArchiveSource_SDSaveData::GetSaveDataPathFor("/", program_id);
@@ -57,7 +56,6 @@ std::string GetCurrentSaveDataPath() {
     LOG_INFO(HW_Memory, "poke_antirq: Archivo de guardado: {}", finalPath);
     return finalPath;
 }
-
 
 std::string GetCurrentSaveStatePath() {
     std::string titleID = GetCurrentTitleID();
@@ -75,7 +73,6 @@ std::string GetCurrentSaveStatePath() {
 
     LOG_INFO(HW_Memory, "poke_antirq: Archivo de saveState: {}", saveStatePath.string());
     return saveStatePath.string();
-
 }
 
 void onStart() {
@@ -89,7 +86,10 @@ void onStart() {
         return;
     }
 
-    LOG_INFO(HW_Memory, "poke_antirq: Savestate encontrado en {}, enviando señal Load...", saveStatePath);
+
+
+    LOG_INFO(HW_Memory, "poke_antirq: Savestate encontrado en {}, enviando señal Load...",
+             saveStatePath);
 
     auto& system = Core::Global<Core::System>();
 
@@ -98,8 +98,12 @@ void onStart() {
         LOG_ERROR(HW_Memory, "poke_antirq: No se pudo enviar la señal Load (otro signal en curso)");
         return;
     }
-}
 
+        MessageBoxA(NULL,
+                "Se ha cargado un savestate.\nGuarda la partida antes de salir copon.\nCualquier "
+                "cambio efectuado en la app se ha perdido, culpa tuya.",
+                "Advertencia", MB_OK | MB_ICONWARNING);
+}
 
 void onClose() {
     LOG_INFO(HW_Memory, "poke_antirq: ===== INICIO onClose() =====");
@@ -126,7 +130,8 @@ void onClose() {
     auto delta_sys = std::chrono::duration_cast<std::chrono::system_clock::duration>(delta_file);
 
     // Construir time_point en system_clock equivalente a last_write
-    auto file_time_as_system = std::chrono::system_clock::time_point(now_sys.time_since_epoch() + delta_sys);
+    auto file_time_as_system =
+        std::chrono::system_clock::time_point(now_sys.time_since_epoch() + delta_sys);
 
     // Tiempo transcurrido desde la última modificación
     auto elapsed = now_sys - file_time_as_system;
