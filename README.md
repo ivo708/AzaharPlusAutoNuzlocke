@@ -1,18 +1,26 @@
+# AzaharPlus Auto-Nuzlocke
 
-This fork makes some features of nuzlocke challenges automated, and applies some anticheat features:
+A fork of the [AzaharPlus](https://github.com/AzaharPlus/AzaharPlus) 3DS emulator that enforces **Nuzlocke challenge rules automatically** for *Pokémon Omega Ruby / Alpha Sapphire* (ORAS) and *Ultra Sun / Ultra Moon* (USUM), with anti-cheat measures. It was built for a community Nuzlocke event where the runs were scored.
 
--Automatic death.
+All game logic lives in `src/core/poke_*.cpp/.h` (~4,700 lines of C++20) and works by reading and patching the emulated console's memory while the game runs:
 
--Capture limit per route.
+| Module | What it does |
+| --- | --- |
+| `poke_reader` / `poke_memory` | Detects which game is running (ORAS or USUM) and reads party, box, bag and battle state from emulated RAM |
+| `poke_export` | Decrypts the games' Pokémon data structures (PID-seeded block shuffle + PRNG stream cipher) and exports the team |
+| `poke_capture` | One capture per route, no legendaries, evolution-line clause, Poké Balls removed outside allowed encounters, banned items stripped in battle |
+| `poke_export` | Level caps per badge (several difficulty tables), automatic death handling (fainted = dead), points per death / wipe |
+| `poke_antirq` | Anti rage-quit: closing the emulator mid-battle counts as a loss |
 
--No legendaries.
+Other changes on top of AzaharPlus:
 
--Save cipher.
+- Cheat codes, save states and other features that alter a normal playthrough are disabled.
+- Save files and the points file are encrypted so they cannot be edited by hand.
+- A single build supports both games.
 
--Anti ragequit.
+**Building (Windows):** configure with CMake and build `build/citra.sln` in Release with Visual Studio 2022 (`regenerar_solucion.bat` regenerates the solution if the folder moves). The output is `build/bin/Release/azahar.exe`.
 
--No cheat codes, savestates or features that modify normal playthroughs.
-
+Licensed under GPLv2, like the upstream project.
 
 ---
 
